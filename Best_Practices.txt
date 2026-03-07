@@ -1,0 +1,38 @@
+## Application Best Practices.
+
+Folder Structure Temlate:
+    Model_Train_App/
+    ├── App/
+    │   ├── MyAppApp.swift          # @main entry point
+    │   └── AppDelegate.swift       # (if needed)
+    │
+    ├── Features/                   # Feature-based grouping (preferred)
+    │   ├── Home/
+    │   │   ├── HomeView.swift
+    │   │   ├── HomeViewModel.swift
+    │   │   └── HomeModel.swift
+    │   ├── Profile/
+    │   │   ├── ProfileView.swift
+    │   │   └── ProfileViewModel.swift
+    │   └── Settings/
+    │       └── SettingsView.swift
+    │
+    ├── Core/                       # Shared business logic
+    │   ├── Models/
+    │   ├── Services/               # API, database, auth
+    │   ├── Repositories/
+    │   └── Utilities/
+    │
+    ├── UI/                         # Reusable UI components
+    │   ├── Components/             # Buttons, cards, inputs
+    │   ├── Modifiers/              # Custom SwiftUI modifiers
+    │   └── Styles/                 # Fonts, colors, themes
+    │
+    ├── Resources/
+    │   ├── Assets.xcassets
+    │   ├── Localizable.strings
+    │   └── Info.plist
+    │
+    └── Supporting/
+        ├── Extensions/             # String+, Date+, etc.
+        └── Constants.swift
