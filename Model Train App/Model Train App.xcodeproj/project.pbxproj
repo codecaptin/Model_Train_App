@@ -6,7 +6,12 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		8525CF9B2FA702C900A4E265 /* .gitignore 2 in Sources */ = {isa = PBXBuildFile; fileRef = 8525CF992FA702C700A4E265 /* .gitignore 2 */; };
+/* End PBXBuildFile section */
+
 /* Begin PBXFileReference section */
+		8525CF992FA702C700A4E265 /* .gitignore 2 */ = {isa = PBXFileReference; lastKnownFileType = text; path = ".gitignore 2"; sourceTree = "<group>"; };
 		85F9CB2D2F9F18D30030EE4B /* Model Train App.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "Model Train App.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
@@ -34,6 +39,7 @@
 			children = (
 				85F9CB2F2F9F18D30030EE4B /* Model Train App */,
 				85F9CB2E2F9F18D30030EE4B /* Products */,
+				8525CF992FA702C700A4E265 /* .gitignore 2 */,
 			);
 			sourceTree = "<group>";
 		};
@@ -119,6 +125,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				8525CF9B2FA702C900A4E265 /* .gitignore 2 in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
