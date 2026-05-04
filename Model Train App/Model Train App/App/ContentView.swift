@@ -13,7 +13,7 @@ struct ContentView: View {
             Image(systemName: "globe")
                 .imageScale(.large)
                 .foregroundStyle(.tint)
-            Text("Hello, Big Papa!!!")
+            Text("Hello, Big Papaz!!!")
         }
         .padding()
     }
