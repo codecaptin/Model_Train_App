@@ -8,10 +8,11 @@
 import SwiftUI
 
 @main
-struct Model_Train_AppApp: App {
+struct MyAppApp: App {
+
     var body: some Scene {
         WindowGroup {
-            ContentView()
+            TrainLandingView()
         }
     }
 }
