@@ -1,38 +1,42 @@
-// TrainLandingView.swift
-// Post-login home/landing screen for the Train app.
+// trainLandingView.swift
+// Post-login home/landing screen for the train app.
 // Dark premium aesthetic with search, brand filters,
-// featured card tiles, and a full Train list.
+// featured card tiles, and a full train list.
+// Navigation to trainDetailView is fully wired up.
 
+import Observation
 import Foundation
 import SwiftUI
 
-// MARK: - TrainLandingView
+// MARK: - trainLandingView
 
 struct TrainLandingView: View {
     @State private var viewModel = TrainLandingViewModel()
-
+    
     // Color palette — using Color(hex:) from Color+Extensions.swift (Phase 2)
-    private let accent = Color(hex: "#6C63FF")
-    private let cardBg = Color(hex: "#1A1A2E")
-    private let pageBg = Color(hex: "#0D0D1A")
+    private let accent = Color("AccentColor")
+    private let cardBg = Color("CardBgColor")
+    private let pageBg = Color("PageBgColor")
 
     var body: some View {
-        ZStack(alignment: .bottom) {
-            pageBg.ignoresSafeArea()
+        NavigationStack {
+            ZStack(alignment: .bottom) {
+                pageBg.ignoresSafeArea()
 
-            ScrollView(showsIndicators: false) {
-                VStack(alignment: .leading, spacing: 0) {
-                    headerSection
-                    searchBar
-                    brandFilterBar
-                    contentArea
+                ScrollView(showsIndicators: false) {
+                    VStack(alignment: .leading, spacing: 0) {
+                        headerSection
+                        searchBar
+                        brandFilterBar
+                        contentArea
+                    }
+                    .padding(.bottom, 100)
                 }
-                .padding(.bottom, 100)
-            }
 
-            tabBar
+                tabBar
+            }
+            .preferredColorScheme(.dark)
         }
-        .preferredColorScheme(.dark)
     }
 
     // MARK: - Header
@@ -47,13 +51,13 @@ struct TrainLandingView: View {
             HStack(alignment: .bottom) {
                 (Text("Find your ")
                     .foregroundStyle(.white)
-                + Text("next Train")
+                + Text("next train")
                     .foregroundStyle(accent))
                     .font(.system(size: 26, weight: .bold))
 
                 Spacer()
 
-                // Notification bell with accent dot badge
+                // Notification bell with Accent dot badge
                 ZStack(alignment: .topTrailing) {
                     Image(systemName: "bell")
                         .font(.system(size: 20))
@@ -78,7 +82,7 @@ struct TrainLandingView: View {
                 .font(.system(size: 15))
 
             TextField("", text: $viewModel.searchQuery,
-                      prompt: Text("Search Trains, brands, colorways…")
+                      prompt: Text("Search trains, brands, colorways…")
                           .foregroundStyle(.white.opacity(0.25)))
                 .foregroundStyle(.white)
                 .font(.system(size: 15))
@@ -155,7 +159,7 @@ struct TrainLandingView: View {
         if viewModel.searchQuery.isNotBlank {
             // Search results mode
             VStack(alignment: .leading, spacing: Spacing.xs) {
-                Text("\(viewModel.filteredTrains.count) results")
+                Text("\($viewModel.filteredTrains.count) results")
                     .font(AppFonts.caption)
                     .foregroundStyle(.white.opacity(0.4))
                     .padding(.horizontal, Spacing.md)
@@ -164,16 +168,19 @@ struct TrainLandingView: View {
                 if viewModel.filteredTrains.isEmpty {
                     EmptyStateView(
                         icon: "magnifyingglass",
-                        title: "No Trains found",
+                        title: "No trains found",
                         message: "Try a different name, brand, or colorway."
                     )
                     .colorScheme(.dark)
                 } else {
-                    ForEach(viewModel.filteredTrains) { Train in
-                        TrainListRow(Train: Train,
-                                       accent: accent,
-                                       cardBg: cardBg)
-                            .padding(.horizontal, Spacing.md)
+                    ForEach(viewModel.filteredTrains) { train in
+                        NavigationLink(destination: trainDetailView(train: train)) {
+                            trainListRow(train: train,
+                                           Accent: accent,
+                                           cardBg: cardBg)
+                                .padding(.horizontal, Spacing.md)
+                        }
+                        .buttonStyle(.plain)
                     }
                 }
             }
@@ -184,25 +191,31 @@ struct TrainLandingView: View {
 
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: Spacing.sm) {
-                        ForEach(Array(viewModel.trendingItems.prefix(5))) { Train in
-                            TrainCardTile(Train: Train,
-                                            accent: accent,
-                                            cardBg: cardBg)
+                        ForEach(Array(viewModel.trendingItems.prefix(5))) { train in
+                            NavigationLink(destination: trainDetailView(train: train)) {
+                                trainCardTile(train: train,
+                                                Accent: accent,
+                                                cardBg: cardBg)
+                            }
+                            .buttonStyle(.plain)
                         }
                     }
                     .padding(.horizontal, Spacing.md)
                 }
                 .padding(.top, Spacing.xs)
 
-                sectionHeader(title: "All Trains")
+                sectionHeader(title: "All trains")
                     .padding(.top, Spacing.lg)
 
                 VStack(spacing: Spacing.xs) {
-                    ForEach(viewModel.filteredTrains) { Train in
-                        TrainListRow(Train: Train,
-                                       accent: accent,
-                                       cardBg: cardBg)
-                            .padding(.horizontal, Spacing.md)
+                    ForEach(viewModel.filteredTrains) { train in
+                        NavigationLink(destination: trainDetailView(train: train)) {
+                            trainListRow(train: train,
+                                           Accent: accent,
+                                           cardBg: cardBg)
+                                .padding(.horizontal, Spacing.md)
+                        }
+                        .buttonStyle(.plain)
                     }
                 }
                 .padding(.top, Spacing.xxs)
@@ -210,6 +223,7 @@ struct TrainLandingView: View {
             .padding(.top, Spacing.lg)
         }
     }
+
     // MARK: - Section Header
 
     private func sectionHeader(title: String) -> some View {
@@ -230,26 +244,26 @@ struct TrainLandingView: View {
 
     private var tabBar: some View {
         HStack(spacing: 0) {
-            TrainTabBarItem(icon: "house.fill",
+            trainTabBarItem(icon: "house.fill",
                               label: "Home",
                               isActive: true,
-                              accent: accent)
-            TrainTabBarItem(icon: "magnifyingglass",
+                              Accent: accent)
+            trainTabBarItem(icon: "magnifyingglass",
                               label: "Search",
                               isActive: false,
-                              accent: accent)
-            TrainTabBarItem(icon: "heart",
+                              Accent: accent)
+            trainTabBarItem(icon: "heart",
                               label: "Watchlist",
                               isActive: false,
-                              accent: accent)
-            TrainTabBarItem(icon: "person",
+                              Accent: accent)
+            trainTabBarItem(icon: "person",
                               label: "Profile",
                               isActive: false,
-                              accent: accent)
+                              Accent: accent)
         }
         .padding(.horizontal, Spacing.md)
         .padding(.vertical, Spacing.sm)
-        .background(Color(hex: "#0D0D1A").opacity(0.97))
+        .background(Color(hex: "BackgroundColor").opacity(0.97))
         .overlay(alignment: .top) {
             Rectangle()
                 .fill(Color.white.opacity(0.07))
@@ -258,27 +272,27 @@ struct TrainLandingView: View {
     }
 }
 
-// MARK: - Train Card Tile
+// MARK: - train Card Tile
 
-private struct TrainCardTile: View {
-    let Train: TrainItem
-    let accent: Color
+private struct trainCardTile: View {
+    let train: TrainItem
+    let Accent: Color
     let cardBg: Color
 
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.xxs) {
-            Text("\(Train.brand.rawValue) · \(Train.year)")
+            Text("\(train.brand.rawValue) · \(train.year)")
                 .font(AppFonts.caption2)
                 .foregroundStyle(.white.opacity(0.4))
 
-            Text(Train.name)
+            Text(train.name)
                 .font(.system(size: 13, weight: .bold))
                 .foregroundStyle(.white)
                 .lineLimit(2)
 
-            Text(Train.colorway)
+            Text(train.colorway)
                 .font(AppFonts.caption2)
-                .foregroundStyle(accent)
+                .foregroundStyle(Accent)
 
             // Progress bar
             GeometryReader { geo in
@@ -287,15 +301,15 @@ private struct TrainCardTile: View {
                         .fill(Color.white.opacity(0.08))
                         .frame(height: 3)
                     Capsule()
-                        .fill(accent)
-                        .frame(width: geo.size.width * Train.valueRatio,
+                        .fill(Accent)
+                        .frame(width: geo.size.width * train.valueRatio,
                                height: 3)
                 }
             }
             .frame(height: 3)
             .padding(.vertical, Spacing.xxs)
 
-            Text(Train.resellFormatted)
+            Text(train.resellFormatted)
                 .font(.system(size: 20, weight: .heavy))
                 .foregroundStyle(.white)
         }
@@ -310,11 +324,11 @@ private struct TrainCardTile: View {
     }
 }
 
-// MARK: - Train List Row
+// MARK: - train List Row
 
-private struct TrainListRow: View {
-    let Train: TrainItem
-    let accent: Color
+private struct trainListRow: View {
+    let train: TrainItem
+    let Accent: Color
     let cardBg: Color
 
     var body: some View {
@@ -322,21 +336,21 @@ private struct TrainListRow: View {
             // Price circle
             ZStack {
                 Circle()
-                    .fill(accent.opacity(0.15))
+                    .fill(Accent.opacity(0.15))
                     .frame(width: 52, height: 52)
-                Text(Train.resellFormatted)
+                Text(train.resellFormatted)
                     .font(.system(size: 11, weight: .heavy))
-                    .foregroundStyle(accent)
+                    .foregroundStyle(Accent)
                     .multilineTextAlignment(.center)
             }
 
             VStack(alignment: .leading, spacing: 2) {
-                Text(Train.name)
+                Text(train.name)
                     .font(AppFonts.body)
                     .fontWeight(.semibold)
                     .foregroundStyle(.white)
                     .lineLimit(1)
-                Text("\(Train.brand.rawValue) · \(Train.colorway)")
+                Text("\(train.brand.rawValue) · \(train.colorway)")
                     .font(AppFonts.caption)
                     .foregroundStyle(.white.opacity(0.45))
             }
@@ -344,15 +358,15 @@ private struct TrainListRow: View {
             Spacer()
 
             VStack(alignment: .trailing, spacing: 2) {
-                Text(Train.condition)
+                Text(train.condition)
                     .font(AppFonts.caption)
                     .fontWeight(.semibold)
                     .foregroundStyle(.white)
-                Text(Train.priceChangeFormatted)
+                Text(train.priceChangeFormatted)
                     .font(AppFonts.caption)
                     .fontWeight(.medium)
                     .foregroundStyle(
-                        Train.priceChange >= 0
+                        train.priceChange >= 0
                         ? Color(hex: "#3ECF8E")
                         : Color(hex: "#FF6B6B")
                     )
@@ -368,23 +382,23 @@ private struct TrainListRow: View {
     }
 }
 
-// MARK: - Train Tab Bar Item
+// MARK: - train Tab Bar Item
 
-private struct TrainTabBarItem: View {
+private struct trainTabBarItem: View {
     let icon: String
     let label: String
     let isActive: Bool
-    let accent: Color
+    let Accent: Color
 
     var body: some View {
         VStack(spacing: 4) {
             Image(systemName: icon)
                 .font(.system(size: 20))
-                .foregroundStyle(isActive ? accent : .white.opacity(0.3))
+                .foregroundStyle(isActive ? Accent : .white.opacity(0.3))
             Text(label)
                 .font(AppFonts.caption2)
                 .fontWeight(.medium)
-                .foregroundStyle(isActive ? accent : .white.opacity(0.3))
+                .foregroundStyle(isActive ? Accent : .white.opacity(0.3))
         }
         .frame(maxWidth: .infinity)
     }
